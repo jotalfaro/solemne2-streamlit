@@ -99,25 +99,42 @@ def grafico_barras_regiones(df_filtrado: pd.DataFrame):
 
 
 def grafico_torta_categoria(df_filtrado: pd.DataFrame, columna: str, titulo: str):
-    """Genera un gráfico de dona (torta con centro blanco) para variables categóricas."""
+    """Genera un gráfico de dona con el total al centro y leyenda inferior sin superposiciones."""
     conteo = df_filtrado[columna].value_counts()
+    total = conteo.sum()
 
-    fig, ax = plt.subplots(figsize=(5.5, 4.5))
+    fig, ax = plt.subplots(figsize=(5.5, 4.8))
     colores = ["#2ca02c", "#ff7f0e", "#d62728", "#9467bd", "#8c564b"]
 
-    wedges, texts, autotexts = ax.pie(
+    wedges, _ = ax.pie(
         conteo.values,
-        labels=conteo.index,
-        autopct="%1.1f%%",
         startangle=90,
         colors=colores[:len(conteo)],
-        pctdistance=0.78,
         wedgeprops={"width": 0.45, "edgecolor": "white"}
     )
 
-    for autotext in autotexts:
-        autotext.set_fontsize(9)
-        autotext.set_fontweight("bold")
+    # Total en el centro de la dona
+    ax.text(
+        0, 0, f"{total}\ntotal",
+        ha="center", va="center",
+        fontsize=11, fontweight="bold", color="#333333"
+    )
+
+    # Leyenda inferior con categoría, cantidad y porcentaje
+    etiquetas_leyenda = [
+        f"{cat}: {val} ({val / total * 100:.1f}%)"
+        for cat, val in zip(conteo.index, conteo.values)
+    ]
+
+    ax.legend(
+        wedges,
+        etiquetas_leyenda,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.02),
+        ncol=1,
+        frameon=False,
+        fontsize=9.5
+    )
 
     ax.set_title(titulo, fontsize=11, fontweight="bold", pad=10)
     plt.tight_layout()
